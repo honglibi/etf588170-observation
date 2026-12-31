@@ -30,7 +30,26 @@ input{padding:8px;border:1px solid #ecd9cf;border-radius:9px;font-size:16px;widt
 button{padding:9px 16px;border:0;border-radius:9px;background:#c0392b;color:#fff}
 .small{color:#a08a7d;font-size:12px;line-height:1.7}.up{color:#d64541}.down{color:#15936b}
 .legend span{margin-right:16px}.hidden{display:none}
-</style></head><body><div class="wrap">
+</style>
+<style>
+body{background:linear-gradient(180deg,#fdf6ee,#faf0e6 40%,#f7ece0)}
+.wrap{padding:22px 16px 48px}
+.card{border:1px solid #f0e2d4;border-radius:24px;padding:22px;box-shadow:0 10px 30px rgba(150,90,50,.10),0 2px 6px rgba(150,90,50,.06)}
+.hero{background:linear-gradient(135deg,#9e1b12,#c0392b 45%,#e05a2b 80%,#e67e22);position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(192,57,43,.35)}
+.hero:after{content:"🐱";position:absolute;right:14px;top:34px;font-size:74px;opacity:.95;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.hero .price{letter-spacing:-1px;text-shadow:0 3px 12px rgba(0,0,0,.2)}
+.heroGrid{background:rgba(255,255,255,.14);border-radius:16px;padding:14px;backdrop-filter:blur(4px)}
+.zone{border:1px solid rgba(0,0,0,.04);box-shadow:inset 0 1px 0 #fff}
+.zone .v{letter-spacing:-.5px}
+h2{letter-spacing:.5px}
+.tab{transition:.2s}.tab.on{text-shadow:0 1px 0 #fff}
+.book{border:1px solid #f0e2d4}
+.bar{height:14px;box-shadow:inset 0 1px 3px rgba(0,0,0,.15)}
+.logo{box-shadow:0 6px 16px rgba(192,57,43,.4)}
+button{box-shadow:0 4px 12px rgba(192,57,43,.35)}
+table td{padding:13px 4px}
+</style>
+</head><body><div class="wrap">
 <div class="top"><div class="logo">⛰</div><h1>588170</h1><span class="ver">免费版</span><span class="live">● <span id="mktState">交易中</span></span></div>
 <div class="tabs"><div class="tab on" id="tabA" onclick="showTab(0)">📈 分时观察</div><div class="tab" id="tabB" onclick="showTab(1)">📒 持仓账本</div></div>
 
