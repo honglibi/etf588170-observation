@@ -64,12 +64,12 @@ button{padding:9px 16px;border:0;border-radius:9px;background:#c0392b;color:#fff
 <div class="card"><h2>分时走势</h2>
 <div class="legend"><span style="color:#2456c8">— 分时</span><span style="color:#c0392b">-- 预买</span><span style="color:#15936b">-- 预卖</span></div>
 <canvas id="chart" width="680" height="280"></canvas>
-<div class="small">买卖点已在图中以红/绿标签标注。预买/预卖为分时均价上下各0.16%的观察带，价格触及即在图中标注并记入区间记录。</div></div>
+<div class="small">买卖点已在图中以红/绿标签标注。预买/预卖为分时均价上下各0.60%的观察带，价格触及即在图中标注并记入区间记录。</div></div>
 
 <div class="card"><h2>区间记录 <span id="recCount" class="small"></span></h2><table id="records"></table></div>
 
 <div class="card"><h2 style="font-size:19px">计算方法</h2>
-<p class="small">预买/预卖：以当日分时均价（成交额÷成交量）为中枢，上下各0.16%（约0.001元）为观察带，每分钟更新；现价触及下沿记为“低·下沿”触发，触及上沿记为“高·上沿”触发。10分钟方向概率由近10分钟动量、现价相对分时均价偏离、量能变化经逻辑函数合成，仅为统计参考。主力资金按分钟涨跌方向拆分成交额估算，非交易所公布口径。</p>
+<p class="small">预买/预卖：以当日分时均价（成交额÷成交量）为中枢，上下各0.60%（约0.004元）为观察带，每分钟更新；现价触及下沿记为“低·下沿”触发，触及上沿记为“高·上沿”触发。10分钟方向概率由近10分钟动量、现价相对分时均价偏离、量能变化经逻辑函数合成，仅为统计参考。主力资金按分钟涨跌方向拆分成交额估算，非交易所公布口径。</p>
 <p class="small">数据来源：腾讯财经，报价约10秒刷新。预测可能出错，历史表现不代表未来收益，不构成投资建议。</p></div>
 </div>
 
@@ -105,7 +105,7 @@ function analyze(){
  if(!minutes.length)return;
  const pts=minutes.map(m=>{const p=m.split(' ');return{t:p[0],price:+p[1],vol:+p[2],amt:+p[3]}});
  const last=pts[pts.length-1],vwap=last.amt/(last.vol*100);
- const band=vwap*0.0016,preBuy=vwap-band,preSell=vwap+band;
+ const band=vwap*0.006,preBuy=vwap-band,preSell=vwap+band;
  document.getElementById('preBuy').textContent=preBuy.toFixed(dec(preBuy));
  document.getElementById('preSell').textContent=preSell.toFixed(dec(preSell));
  document.getElementById('spread').textContent='价差 '+(preSell-preBuy).toFixed(2)+' 元';
@@ -113,9 +113,9 @@ function analyze(){
  document.getElementById('windowLabel').textContent=fmt(pts[Math.max(0,pts.length-31)].t)+' — '+fmt(last.t)+' 观察区间';
  // records: band touch with 15min cooldown
  const recs=[];let lastRec=-99;
- pts.forEach((p,i)=>{const vw=p.amt/(p.vol*100),b=vw*0.0016;
-  if(i-lastRec>=15&&p.price<=vw-b){recs.push({t:p.t,type:'低',label:'下沿 · 预买触发',price:p.price});lastRec=i}
-  else if(i-lastRec>=15&&p.price>=vw+b){recs.push({t:p.t,type:'高',label:'上沿 · 预卖触发',price:p.price});lastRec=i}});
+ pts.forEach((p,i)=>{const vw=p.amt/(p.vol*100),b=vw*0.006;
+  if(i-lastRec>=30&&p.price<=vw-b){recs.push({t:p.t,type:'低',label:'下沿 · 预买触发',price:p.price});lastRec=i}
+  else if(i-lastRec>=30&&p.price>=vw+b){recs.push({t:p.t,type:'高',label:'上沿 · 预卖触发',price:p.price});lastRec=i}});
  document.getElementById('recCount').textContent=recs.length;
  document.getElementById('records').innerHTML=recs.slice().reverse().map(r=>
   `<tr><td>${fmt(r.t)}</td><td><span style="background:${r.type==='低'?'#c0392b':'#15936b'};color:#fff;border-radius:7px;padding:2px 8px;font-weight:700">${r.type}</span> <b style="color:${r.type==='低'?'#c0392b':'#15936b'}">${r.label}</b></td><td style="text-align:right"><b>${r.price.toFixed(dec(r.price))}</b></td></tr>`).join('')||'<tr><td>今日暂无触发</td></tr>';
@@ -149,7 +149,7 @@ function drawChart(pts,recs){
  x.strokeStyle='#eadfd2';x.fillStyle='#a08a7d';x.font='12px sans-serif';
  for(let g=0;g<=4;g++){const v=mn+(mx-mn)*g/4,y=Y(v);x.beginPath();x.moveTo(50,y);x.lineTo(660,y);x.stroke();x.fillText(v.toFixed(3),2,y+4)}
  const bandLine=(sign,col)=>{x.strokeStyle=col;x.setLineDash([6,4]);x.lineWidth=1.6;x.beginPath();
-  pts.forEach((p,i)=>{const vw=p.amt/(p.vol*100),v=vw+sign*vw*0.0016;i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v))});x.stroke();x.setLineDash([])};
+  pts.forEach((p,i)=>{const vw=p.amt/(p.vol*100),v=vw+sign*vw*0.006;i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v))});x.stroke();x.setLineDash([])};
  bandLine(-1,'#c0392b');bandLine(1,'#15936b');
  x.strokeStyle='#2456c8';x.lineWidth=2.2;x.beginPath();
  pts.forEach((p,i)=>i?x.lineTo(X(i),Y(p.price)):x.moveTo(X(i),Y(p.price)));x.stroke();
@@ -157,8 +157,8 @@ function drawChart(pts,recs){
   x.fillStyle=r.type==='低'?'#c0392b':'#15936b';x.beginPath();x.arc(X(i),Y(r.price),8,0,7);x.fill();
   x.font='bold 15px sans-serif';const label=(r.type==='低'?'预买 ':'预卖 ')+r.price.toFixed(dec(r.price));const lx=Math.max(52,Math.min(560,X(i)-34)),ly=Y(r.price)+(r.type==='低'?30:-18);x.fillStyle='#fff';x.fillRect(lx-4,ly-16,92,22);x.strokeStyle=r.type==='低'?'#c0392b':'#15936b';x.strokeRect(lx-4,ly-16,92,22);x.fillStyle=r.type==='低'?'#c0392b':'#15936b';x.fillText(label,lx,ly)});
  const last=pts[pts.length-1],vw=last.amt/(last.vol*100);
- x.fillStyle='#c0392b';x.font='bold 14px sans-serif';x.fillText('预买 '+(vw-vw*0.0016).toFixed(3),560,Y(vw-vw*0.0016)+18);
- x.fillStyle='#15936b';x.fillText('预卖 '+(vw+vw*0.0016).toFixed(3),560,Y(vw+vw*0.0016)-8);
+ x.fillStyle='#c0392b';x.font='bold 14px sans-serif';x.fillText('预买 '+(vw-vw*0.006).toFixed(3),560,Y(vw-vw*0.006)+18);
+ x.fillStyle='#15936b';x.fillText('预卖 '+(vw+vw*0.006).toFixed(3),560,Y(vw+vw*0.006)-8);
  x.fillStyle='#a08a7d';x.font='12px sans-serif';
  [['09:30',0],['10:30',60],['11:30',120],['14:00',180],['15:00',239]].forEach(([t,i])=>x.fillText(t,X(i)-16,262));
 }
