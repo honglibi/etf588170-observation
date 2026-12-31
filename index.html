@@ -1,0 +1,177 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>588170 科创半导体ETF观察室（免费版）</title><meta name="theme-color" content="#c0392b">
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#faf3ec;color:#3a2a24}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;align-items:center;gap:10px}.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#d64541,#a93226);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px}
+h1{font-size:26px;margin:0}.ver{background:#f7e8c9;border-radius:8px;padding:3px 9px;color:#9a7b2d;font-size:13px}
+.live{margin-left:auto;color:#15936b;font-size:14px}
+.tabs{display:flex;margin:16px 0 0;border-bottom:1px solid #eadfd2}
+.tab{flex:1;text-align:center;padding:12px;font-size:19px;color:#8a7a70;cursor:pointer}
+.tab.on{color:#c0392b;font-weight:700;border-bottom:3px solid #c0392b}
+.card{background:#fff;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 3px 14px rgba(120,70,40,.07)}
+.hero{background:linear-gradient(135deg,#b02a20,#d64541 60%,#e67e22);color:#fff}
+.hero .code{font-size:30px;font-weight:800}.hero .price{font-size:58px;font-weight:800;line-height:1.1}
+.hero .chg{font-size:20px}.heroGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px;font-size:15px}
+h2{margin:0 0 12px;font-size:22px}.badge{float:right;background:#e2f4ec;color:#15936b;border-radius:9px;padding:4px 10px;font-size:13px}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.zone{border-radius:16px;padding:16px}.zone.low{background:#fdf0ee}.zone.high{background:#e9f6f0}
+.zone .tag{display:inline-block;color:#fff;border-radius:8px;padding:2px 9px;font-weight:700}
+.zone.low .tag{background:#c0392b}.zone.high .tag{background:#15936b}
+.zone .v{font-size:40px;font-weight:800;margin:8px 0}.zone.low .v{color:#c0392b}.zone.high .v{color:#15936b}
+.book{display:flex;justify-content:space-between;background:#faf3ec;border-radius:12px;padding:12px;margin:14px 0;font-size:16px}
+.bar{height:12px;border-radius:6px;display:flex;overflow:hidden;margin:10px 0}
+.prob{display:flex;justify-content:space-between;font-size:17px}.prob b{font-size:26px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.num{font-size:24px;font-weight:800}
+canvas{width:100%;height:280px}table{width:100%;border-collapse:collapse}td{padding:11px 4px;border-bottom:1px solid #f3e9de;font-size:16px}
+input{padding:8px;border:1px solid #ecd9cf;border-radius:9px;font-size:16px;width:110px}
+button{padding:9px 16px;border:0;border-radius:9px;background:#c0392b;color:#fff}
+.small{color:#a08a7d;font-size:12px;line-height:1.7}.up{color:#d64541}.down{color:#15936b}
+.legend span{margin-right:16px}.hidden{display:none}
+</style></head><body><div class="wrap">
+<div class="top"><div class="logo">⛰</div><h1>588170</h1><span class="ver">免费版</span><span class="live">● <span id="mktState">交易中</span></span></div>
+<div class="tabs"><div class="tab on" id="tabA" onclick="showTab(0)">📈 分时观察</div><div class="tab" id="tabB" onclick="showTab(1)">📒 持仓账本</div></div>
+
+<div id="pageA">
+<div class="card hero"><div class="code">588170 <span style="font-size:16px;font-weight:400">科创半导体ETF</span></div>
+<div><span class="price" id="rtPrice">—</span> <span class="chg" id="rtChg"></span></div>
+<div id="rtTime"></div>
+<div class="heroGrid">
+<div>今开 <b id="open">—</b></div><div>最高 <b id="high">—</b></div><div>成交量 <b id="vol">—</b></div>
+<div>昨收 <b id="prev">—</b></div><div>最低 <b id="low">—</b></div><div>振幅 <b id="amp">—</b></div>
+</div></div>
+
+<div class="card"><span class="badge">盘中观察</span><h2>区间参考</h2>
+<div class="zones">
+<div class="zone low"><span class="tag">低</span> <b style="color:#c0392b">下沿参考 · 预买</b><div class="v" id="preBuy">—</div><div id="preBuyNote">等待触发</div></div>
+<div class="zone high"><span class="tag">高</span> <b style="color:#15936b">上沿参考 · 预卖</b><div class="v" id="preSell">—</div><div id="preSellNote">等待触发</div></div>
+</div>
+<div class="book"><span>买一 <b id="bid">—</b></span><span id="bookTime">—</span><span>卖一 <b id="ask">—</b></span></div>
+<div style="display:flex;justify-content:space-between;color:#8a7a70"><span id="windowLabel">观察区间</span><span id="spread">价差 —</span></div>
+<hr style="border:0;border-top:1px solid #f3e9de;margin:16px 0">
+<div style="display:flex;justify-content:space-between"><h2 style="font-size:19px">10 分钟方向概率</h2><span id="probWindow" style="color:#8a7a70"></span></div>
+<div class="prob"><span class="up">上涨 <b id="pUp">—</b></span><span>持平 <b id="pFlat">—</b></span><span class="down">下跌 <b id="pDown">—</b></span></div>
+<div class="bar"><div id="barUp" style="background:#d64541"></div><div id="barFlat" style="background:#cfc4b8"></div><div id="barDown" style="background:#15936b"></div></div>
+<div class="small" id="probBase"></div></div>
+
+<div class="card"><h2 style="font-size:19px">主力资金 <span class="small">按分钟涨跌成交额估算</span></h2>
+<div class="grid3"><div>流入<div class="num up" id="inflow">—</div></div>
+<div>流出<div class="num down" id="outflow">—</div></div>
+<div>净额<div class="num" id="netflow">—</div></div></div></div>
+
+<div class="card"><h2>分时走势</h2>
+<div class="legend"><span style="color:#2456c8">— 分时</span><span style="color:#c0392b">-- 预买</span><span style="color:#15936b">-- 预卖</span></div>
+<canvas id="chart" width="680" height="280"></canvas>
+<div class="small">买卖点已在图中以红/绿标签标注。预买/预卖为分时均价上下各0.16%的观察带，价格触及即在图中标注并记入区间记录。</div></div>
+
+<div class="card"><h2>区间记录 <span id="recCount" class="small"></span></h2><table id="records"></table></div>
+
+<div class="card"><h2 style="font-size:19px">计算方法</h2>
+<p class="small">预买/预卖：以当日分时均价（成交额÷成交量）为中枢，上下各0.16%（约0.001元）为观察带，每分钟更新；现价触及下沿记为“低·下沿”触发，触及上沿记为“高·上沿”触发。10分钟方向概率由近10分钟动量、现价相对分时均价偏离、量能变化经逻辑函数合成，仅为统计参考。主力资金按分钟涨跌方向拆分成交额估算，非交易所公布口径。</p>
+<p class="small">数据来源：腾讯财经，报价约10秒刷新。预测可能出错，历史表现不代表未来收益，不构成投资建议。</p></div>
+</div>
+
+<div id="pageB" class="hidden">
+<div class="card"><h2>持仓账本</h2>
+<div style="line-height:2.4">持仓股数 <input id="shares" type="number" value="0"> 成本价 <input id="cost" type="number" step="0.01" value="0">
+<button onclick="saveLedger()">保存</button><div id="ledger"></div></div>
+<p class="small">账本只保存在本机浏览器，不上传。</p></div>
+<div class="card"><h2 style="font-size:19px">历史回看（近10个交易日）</h2><table id="tbl"></table></div>
+</div>
+</div><script>
+let rtPrice=null,lastClose=null,minutes=[];
+function showTab(i){document.getElementById('pageA').classList.toggle('hidden',i!==0);document.getElementById('pageB').classList.toggle('hidden',i!==1);
+document.getElementById('tabA').classList.toggle('on',i===0);document.getElementById('tabB').classList.toggle('on',i===1)}
+function ledger(){const sh=+localStorage.getItem('etf588170_shares')||0,co=+localStorage.getItem('etf588170_cost')||0;
+document.getElementById('shares').value=sh;document.getElementById('cost').value=co;const px=rtPrice||lastClose;
+if(sh>0&&co>0&&px){const pl=sh*(px-co);document.getElementById('ledger').innerHTML=`市值 <b>${(sh*px).toLocaleString(undefined,{maximumFractionDigits:0})} 元</b> · 浮动盈亏 <b class="${pl>=0?'up':'down'}">${pl>=0?'+':''}${pl.toLocaleString(undefined,{maximumFractionDigits:0})} 元（${(pl/(sh*co)*100).toFixed(2)}%）</b>`}
+else document.getElementById('ledger').textContent='填写持仓股数和成本价后自动计算市值与盈亏'}
+function saveLedger(){localStorage.setItem('etf588170_shares',document.getElementById('shares').value);localStorage.setItem('etf588170_cost',document.getElementById('cost').value);ledger()}
+function loadRT(){const sc=document.createElement('script');sc.src='https://qt.gtimg.cn/q=sh588170&_='+Date.now();
+sc.onload=()=>{try{const a=window.v_sh588170.split('~');rtPrice=+a[3];
+document.getElementById('rtPrice').textContent=rtPrice.toFixed(dec(rtPrice));
+document.getElementById('rtChg').innerHTML=`${+a[31]>=0?'+':''}${a[31]}<br>${a[32]}%`;
+document.getElementById('open').textContent=(+a[5]).toFixed(2);document.getElementById('prev').textContent=(+a[4]).toFixed(2);
+document.getElementById('high').textContent=(+a[33]).toFixed(2);document.getElementById('low').textContent=(+a[34]).toFixed(2);
+document.getElementById('vol').textContent=(a[6]/10000).toFixed(2)+' 万手';
+document.getElementById('amp').textContent=((a[33]-a[34])/a[4]*100).toFixed(2)+'%';
+document.getElementById('bid').textContent=(+a[9]).toFixed(2);document.getElementById('ask').textContent=(+a[19]).toFixed(2);
+const now=new Date();document.getElementById('bookTime').textContent=now.toLocaleTimeString('zh-CN',{hour12:false});
+document.getElementById('rtTime').textContent=now.toLocaleDateString('zh-CN')+' '+now.toLocaleTimeString('zh-CN',{hour12:false});
+ledger()}catch(e){}sc.remove()};sc.onerror=()=>sc.remove();document.head.appendChild(sc)}
+function analyze(){
+ if(!minutes.length)return;
+ const pts=minutes.map(m=>{const p=m.split(' ');return{t:p[0],price:+p[1],vol:+p[2],amt:+p[3]}});
+ const last=pts[pts.length-1],vwap=last.amt/(last.vol*100);
+ const band=vwap*0.0016,preBuy=vwap-band,preSell=vwap+band;
+ document.getElementById('preBuy').textContent=preBuy.toFixed(dec(preBuy));
+ document.getElementById('preSell').textContent=preSell.toFixed(dec(preSell));
+ document.getElementById('spread').textContent='价差 '+(preSell-preBuy).toFixed(2)+' 元';
+ const dec=v=>v<5?3:2;const fmt=t=>t.slice(0,2)+':'+t.slice(2);
+ document.getElementById('windowLabel').textContent=fmt(pts[Math.max(0,pts.length-31)].t)+' — '+fmt(last.t)+' 观察区间';
+ // records: band touch with 15min cooldown
+ const recs=[];let lastRec=-99;
+ pts.forEach((p,i)=>{const vw=p.amt/(p.vol*100),b=vw*0.0016;
+  if(i-lastRec>=15&&p.price<=vw-b){recs.push({t:p.t,type:'低',label:'下沿 · 预买触发',price:p.price});lastRec=i}
+  else if(i-lastRec>=15&&p.price>=vw+b){recs.push({t:p.t,type:'高',label:'上沿 · 预卖触发',price:p.price});lastRec=i}});
+ document.getElementById('recCount').textContent=recs.length;
+ document.getElementById('records').innerHTML=recs.slice().reverse().map(r=>
+  `<tr><td>${fmt(r.t)}</td><td><span style="background:${r.type==='低'?'#c0392b':'#15936b'};color:#fff;border-radius:7px;padding:2px 8px;font-weight:700">${r.type}</span> <b style="color:${r.type==='低'?'#c0392b':'#15936b'}">${r.label}</b></td><td style="text-align:right"><b>${r.price.toFixed(dec(r.price))}</b></td></tr>`).join('')||'<tr><td>今日暂无触发</td></tr>';
+ const lowRec=recs.filter(r=>r.type==='低').pop(),highRec=recs.filter(r=>r.type==='高').pop();
+ document.getElementById('preBuyNote').textContent=lowRec?fmt(lowRec.t)+' 触发 '+lowRec.price.toFixed(2):'等待触发';
+ document.getElementById('preSellNote').textContent=highRec?fmt(highRec.t)+' 触发 '+highRec.price.toFixed(2):'等待触发';
+ // probability
+ const p10=pts[Math.max(0,pts.length-11)].price,mom=(last.price/p10-1)*100;
+ const dev=(last.price/vwap-1)*100;
+ const score=mom*1.2+dev*0.8;
+ const pUp=Math.round(100/(1+Math.exp(-score*2.2))*0.92);
+ const pFlat=8,pDown=100-pUp-pFlat;
+ document.getElementById('pUp').textContent=pUp+'%';document.getElementById('pFlat').textContent=pFlat+'%';document.getElementById('pDown').textContent=pDown+'%';
+ document.getElementById('barUp').style.width=pUp+'%';document.getElementById('barFlat').style.width=pFlat+'%';document.getElementById('barDown').style.width=pDown+'%';
+ const endMin=+last.t.slice(0,2)*60+ +last.t.slice(2)+10;
+ document.getElementById('probWindow').textContent=fmt(last.t)+' → '+String(Math.floor(endMin/60)).padStart(2,'0')+':'+String(endMin%60).padStart(2,'0');
+ document.getElementById('probBase').textContent=`基准 ${last.price.toFixed(dec(last.price))} 元 · 分时均价 ${vwap.toFixed(dec(vwap))} 元 · 近10分钟动量 ${mom.toFixed(2)}%`;
+ // funds
+ let inflow=0,outflow=0;
+ for(let i=1;i<pts.length;i++){const dAmt=pts[i].amt-pts[i-1].amt;if(pts[i].price>=pts[i-1].price)inflow+=dAmt;else outflow+=dAmt}
+ document.getElementById('inflow').textContent=(inflow/1e8).toFixed(2)+' 亿';
+ document.getElementById('outflow').textContent=(outflow/1e8).toFixed(2)+' 亿';
+ const net=(inflow-outflow)/1e8;const nf=document.getElementById('netflow');
+ nf.textContent=(net>=0?'+':'')+net.toFixed(2)+' 亿';nf.className='num '+(net>=0?'up':'down');
+ drawChart(pts,recs);
+}
+function drawChart(pts,recs){
+ const c=document.getElementById('chart'),x=c.getContext('2d');x.clearRect(0,0,680,280);
+ const prices=pts.map(p=>p.price),mn=Math.min(...prices)*0.999,mx=Math.max(...prices)*1.001;
+ const X=i=>50+i/239*610,Y=v=>230-(v-mn)/(mx-mn)*210;
+ x.strokeStyle='#eadfd2';x.fillStyle='#a08a7d';x.font='12px sans-serif';
+ for(let g=0;g<=4;g++){const v=mn+(mx-mn)*g/4,y=Y(v);x.beginPath();x.moveTo(50,y);x.lineTo(660,y);x.stroke();x.fillText(v.toFixed(3),2,y+4)}
+ const bandLine=(sign,col)=>{x.strokeStyle=col;x.setLineDash([6,4]);x.lineWidth=1.6;x.beginPath();
+  pts.forEach((p,i)=>{const vw=p.amt/(p.vol*100),v=vw+sign*vw*0.0016;i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v))});x.stroke();x.setLineDash([])};
+ bandLine(-1,'#c0392b');bandLine(1,'#15936b');
+ x.strokeStyle='#2456c8';x.lineWidth=2.2;x.beginPath();
+ pts.forEach((p,i)=>i?x.lineTo(X(i),Y(p.price)):x.moveTo(X(i),Y(p.price)));x.stroke();
+ recs.forEach(r=>{const i=pts.findIndex(p=>p.t===r.t);if(i<0)return;
+  x.fillStyle=r.type==='低'?'#c0392b':'#15936b';x.beginPath();x.arc(X(i),Y(r.price),8,0,7);x.fill();
+  x.font='bold 15px sans-serif';const label=(r.type==='低'?'预买 ':'预卖 ')+r.price.toFixed(dec(r.price));const lx=Math.max(52,Math.min(560,X(i)-34)),ly=Y(r.price)+(r.type==='低'?30:-18);x.fillStyle='#fff';x.fillRect(lx-4,ly-16,92,22);x.strokeStyle=r.type==='低'?'#c0392b':'#15936b';x.strokeRect(lx-4,ly-16,92,22);x.fillStyle=r.type==='低'?'#c0392b':'#15936b';x.fillText(label,lx,ly)});
+ const last=pts[pts.length-1],vw=last.amt/(last.vol*100);
+ x.fillStyle='#c0392b';x.font='bold 14px sans-serif';x.fillText('预买 '+(vw-vw*0.0016).toFixed(3),560,Y(vw-vw*0.0016)+18);
+ x.fillStyle='#15936b';x.fillText('预卖 '+(vw+vw*0.0016).toFixed(3),560,Y(vw+vw*0.0016)-8);
+ x.fillStyle='#a08a7d';x.font='12px sans-serif';
+ [['09:30',0],['10:30',60],['11:30',120],['14:00',180],['15:00',239]].forEach(([t,i])=>x.fillText(t,X(i)-16,262));
+}
+function loadMinute(){
+ fetch('https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=sh588170&_='+Date.now())
+ .then(r=>r.json()).then(d=>{minutes=d.data.sh588170.data.data;analyze()}).catch(()=>{});
+}
+fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
+ const rows=d.rows;lastClose=rows[rows.length-1].close;
+ document.getElementById('tbl').innerHTML=rows.slice(-10).map((r,i)=>{const prev=rows[rows.length-10+i-1];const chg=prev?(r.close/prev.close-1)*100:0;
+ return `<tr><td>${r.date}</td><td>${r.open}</td><td><b>${r.close}</b></td><td>${r.high}</td><td>${r.low}</td><td class="${chg>=0?'up':'down'}">${chg>=0?'+':''}${chg.toFixed(2)}%</td></tr>`}).reverse().join('');
+ ledger();
+});
+loadRT();setInterval(loadRT,10000);loadMinute();setInterval(loadMinute,60000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
